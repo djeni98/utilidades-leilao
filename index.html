@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca de Imóvel na Caixa</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 80%;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: #007bff;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        button {
+            padding: 12px 15px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-primary { 
+            background-color: #007bff; 
+            color: white; 
+        }
+        .btn-primary:hover { 
+            background-color: #0056b3; 
+        }
+        
+        .btn-secondary { 
+            color: #ffffff; 
+            background-color: #5e656d; 
+        }
+        .btn-secondary:hover { 
+            background-color: #495057; 
+        }
+
+        #resultado {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 1px dashed #ced4da;
+            border-radius: 6px;
+            display: none;
+        }
+        .link-texto {
+            display: block;
+            word-break: break-all;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: #0056b3;
+            text-decoration: none;
+        }
+        .btn-copiar {
+            color: #ffffff;
+            background-color: #28a745;
+            padding: 8px 12px;
+            font-size: 0.8rem;
+        }
+        .btn-copiar:hover { 
+            background-color: #208d39; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Busca de imóvel na Caixa</h1>
+        
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="meuInput" 
+                placeholder="Número do imóvel"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+            >
+        </div>
+
+        <div class="button-group">
+            <button id="btnBuscar" class="btn-primary" onclick="abrirLink()">Buscar Agora</button>
+            <button class="btn-secondary" onclick="gerarLink()">Gerar Link</button>
+        </div>
+
+        <div id="resultado">
+            <a href="#" id="linkGerado" class="link-texto" target="_blank"></a>
+            <button class="btn-copiar" onclick="copiarLink()">Copiar Link</button>
+        </div>
+    </div>
+
+    <script>
+        const urlBase = "https://venda-imoveis.caixa.gov.br/sistema/detalhe-imovel.asp?hdnimovel=";
+        const inputElement = document.getElementById('meuInput');
+
+        inputElement.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                document.getElementById("btnBuscar").click();
+            }
+        });
+
+        function obterValor() {
+            return inputElement.value.trim();
+        }
+
+        function abrirLink() {
+            const valor = obterValor();
+            if (valor) {
+                window.open(urlBase + valor, '_blank');
+            } else {
+                alert("Por favor, insira o número do imóvel.");
+            }
+        }
+
+        function gerarLink() {
+            const valor = obterValor();
+            if (valor) {
+                const linkCompleto = urlBase + valor;
+                const containerResultado = document.getElementById('resultado');
+                const linkElemento = document.getElementById('linkGerado');
+                
+                linkElemento.href = linkCompleto;
+                linkElemento.innerText = linkCompleto;
+                containerResultado.style.display = 'block';
+            } else {
+                alert("Insira um número para gerar o link.");
+            }
+        }
+
+        function copiarLink() {
+            const linkTexto = document.getElementById('linkGerado').innerText;
+            navigator.clipboard.writeText(linkTexto).then(() => {
+                alert("Link copiado para a área de transferência!");
+            }).catch(err => {
+                console.error('Erro ao copiar: ', err);
+            });
+        }
+    </script>
+
+</body>
+</html>
